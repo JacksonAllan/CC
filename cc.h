@@ -5822,7 +5822,8 @@ static inline void cc_snprintf_fixup_char32( char *first_char, size_t char_count
 // * Reiterating over the arguments again and performing the insertions.
 // Returns a cc_allocing_fn_result_ty containing the new handle and a pointer-iterator to the first newly inserted
 // element.
-// If the underlying storage needed to be expanded and an allocation failure occurred, the latter pointer will be NULL.
+// If the underlying storage needed to be expanded and an allocation failure occurred, or if the formatted arguments
+// amount to zero characters in total, the latter pointer will be NULL.
 static inline cc_allocing_fn_result_ty cc_str_insert_wrapped_fmt_args(
   void *cntr,
   cc_wrapped_str_fmt_arg_ty *wrapped_args,
@@ -5938,6 +5939,12 @@ static inline cc_allocing_fn_result_ty cc_str_insert_wrapped_fmt_args(
       break;
     ++wrapped_arg;
   }
+
+  // If the formatted arguments amount to no characters at all (e.g. an empty string), then there is nothing to
+  // insert. Bail out here, as opposed to falling through to the memmove below, which would write to the container's
+  // header even when the container is still the read-only placeholder associated with an empty, unallocated string.
+  if( total == 0 )
+    return cc_make_allocing_fn_result( cntr, NULL );
 
   // Make room.
   if( cc_str_size( cntr ) + total > cc_str_cap( cntr ) )

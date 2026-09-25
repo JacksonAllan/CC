@@ -4348,6 +4348,15 @@ static void test_str_push_fmt( void )
   str( char32_t ) our_str32;
   init( &our_str32 );
 
+  // Regression test: pushing a zero-length formatted argument (e.g. an empty string) into a freshly initialized,
+  // unallocated container must not touch the container's placeholder header.
+  ALWAYS_ASSERT( !push_fmt( &our_str8, "" ) );
+  ALWAYS_ASSERT( !push_fmt( &our_str16, u"" ) );
+  ALWAYS_ASSERT( !push_fmt( &our_str32, U"" ) );
+  ALWAYS_ASSERT( size( &our_str8 ) == 0 );
+  ALWAYS_ASSERT( size( &our_str16 ) == 0 );
+  ALWAYS_ASSERT( size( &our_str32 ) == 0 );
+
   // Push a variety of strings, integers, and floating point values.
 
   for( size_t i = 0; i < 30; ++i )
