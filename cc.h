@@ -1,4 +1,4 @@
-/*----------------------------------------- CC: CONVENIENT CONTAINERS v1.4.3 -------------------------------------------
+/*----------------------------------------- CC: CONVENIENT CONTAINERS v1.4.4 -------------------------------------------
 
 This library provides ergonomic, high-performance generic containers (vectors, linked lists, unordered maps, unordered
 sets, ordered maps, ordered sets, and null-terminated strings).
