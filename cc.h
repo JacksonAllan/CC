@@ -1,4 +1,4 @@
-/*----------------------------------------- CC: CONVENIENT CONTAINERS v1.4.3 -------------------------------------------
+/*----------------------------------------- CC: CONVENIENT CONTAINERS v1.4.4 -------------------------------------------
 
 This library provides ergonomic, high-performance generic containers (vectors, linked lists, unordered maps, unordered
 sets, ordered maps, ordered sets, and null-terminated strings).
@@ -1078,7 +1078,7 @@ Version history:
 
 License (MIT):
 
-  Copyright (c) 2022-2024 Jackson L. Allan
+  Copyright (c) 2022-2026 Jackson L. Allan
 
   Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
   documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
@@ -1481,7 +1481,7 @@ typedef void ( *cc_dtor_fnptr_ty )( void *, cc_free_fnptr_ty );
 #define CC_EL_TY( cntr ) CC_TYPEOF_XP( (**cntr)( NULL ) )
 
 // Easy access to a container's element size.
-#define CC_EL_SIZE( cntr )  sizeof( CC_EL_TY( cntr ) )
+#define CC_EL_SIZE( cntr ) sizeof( CC_EL_TY( cntr ) )
 
 // CC_KEY_TY macros for retrieving a container's key type from its handle (i.e. from the argument of the base function
 // pointer).
@@ -5822,7 +5822,8 @@ static inline void cc_snprintf_fixup_char32( char *first_char, size_t char_count
 // * Reiterating over the arguments again and performing the insertions.
 // Returns a cc_allocing_fn_result_ty containing the new handle and a pointer-iterator to the first newly inserted
 // element.
-// If the underlying storage needed to be expanded and an allocation failure occurred, the latter pointer will be NULL.
+// If the underlying storage needed to be expanded and an allocation failure occurred, occurred, or if the formatted
+// arguments amount to zero characters in total, the latter pointer will be NULL.
 static inline cc_allocing_fn_result_ty cc_str_insert_wrapped_fmt_args(
   void *cntr,
   cc_wrapped_str_fmt_arg_ty *wrapped_args,
@@ -5938,6 +5939,12 @@ static inline cc_allocing_fn_result_ty cc_str_insert_wrapped_fmt_args(
       break;
     ++wrapped_arg;
   }
+
+  // If the formatted arguments amount to no characters at all (e.g. an empty string), then there is nothing to insert.
+  // Bail out here, as opposed to falling through to the memmove below, which would write to the container's header even
+  // when the container is still the read-only placeholder associated with an empty, unallocated string.
+  if( total == 0 )
+    return cc_make_allocing_fn_result( cntr, NULL );
 
   // Make room.
   if( cc_str_size( cntr ) + total > cc_str_cap( cntr ) )

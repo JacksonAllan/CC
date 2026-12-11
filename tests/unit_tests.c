@@ -1,6 +1,6 @@
 /*
 
-Convenient Containers v1.4.3 - tests/unit_tests.c
+Convenient Containers v1.4.4 - tests/unit_tests.c
 
 This file tests CC containers.
 It aims to cover the full API and to check corner cases, particularly transitions between placeholder containers and
@@ -8,7 +8,7 @@ non-placeholder containers.
 
 License (MIT):
 
-  Copyright (c) 2022-2025 Jackson L. Allan
+  Copyright (c) 2022-2026 Jackson L. Allan
 
   Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
   documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
@@ -4347,6 +4347,15 @@ static void test_str_push_fmt( void )
   init( &our_str16 );
   str( char32_t ) our_str32;
   init( &our_str32 );
+
+  // Regression test: pushing a zero-length formatted argument (e.g. an empty string) into a freshly initialized,
+  // unallocated container must not touch the container's placeholder header.
+  ALWAYS_ASSERT( !push_fmt( &our_str8, "" ) );
+  ALWAYS_ASSERT( !push_fmt( &our_str16, u"" ) );
+  ALWAYS_ASSERT( !push_fmt( &our_str32, U"" ) );
+  ALWAYS_ASSERT( size( &our_str8 ) == 0 );
+  ALWAYS_ASSERT( size( &our_str16 ) == 0 );
+  ALWAYS_ASSERT( size( &our_str32 ) == 0 );
 
   // Push a variety of strings, integers, and floating point values.
 
