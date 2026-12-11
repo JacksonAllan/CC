@@ -1078,7 +1078,7 @@ Version history:
 
 License (MIT):
 
-  Copyright (c) 2022-2024 Jackson L. Allan
+  Copyright (c) 2022-2026 Jackson L. Allan
 
   Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
   documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
@@ -1481,7 +1481,7 @@ typedef void ( *cc_dtor_fnptr_ty )( void *, cc_free_fnptr_ty );
 #define CC_EL_TY( cntr ) CC_TYPEOF_XP( (**cntr)( NULL ) )
 
 // Easy access to a container's element size.
-#define CC_EL_SIZE( cntr )  sizeof( CC_EL_TY( cntr ) )
+#define CC_EL_SIZE( cntr ) sizeof( CC_EL_TY( cntr ) )
 
 // CC_KEY_TY macros for retrieving a container's key type from its handle (i.e. from the argument of the base function
 // pointer).
